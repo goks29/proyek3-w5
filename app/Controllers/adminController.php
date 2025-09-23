@@ -10,10 +10,16 @@ class AdminController extends BaseController
 {
     public function dashboard()
     {
+        $userModel   = new UserModel();
+        $courseModel = new CourseModel();
+
         $data = [
-            'title' => 'Admin',
-            'content' => view('admin/admin_dashboard')
+            'title'          => 'Admin Dashboard',
+            'totalMahasiswa' => $userModel->where('role', 'mahasiswa')->countAllResults(),
+            'totalMatkul'    => $courseModel->countAllResults(),
         ];
+
+        $data['content'] = view('admin/admin_dashboard', $data);
 
         return view('template', $data);
     }
@@ -23,7 +29,6 @@ class AdminController extends BaseController
         //ambil data dari database
         $userModel = new UserModel();
         $mahasiswa_data = $userModel->where('role', 'mahasiswa')->findAll();
-
 
         $data = [
             'title' => 'Manage Mahasiswa',
@@ -45,6 +50,41 @@ class AdminController extends BaseController
 
     public function storeMahasiswa()
     {
+        $validationRules = [
+            'username' => [
+                'rules'  => 'required|min_length[5]|is_unique[users.username]',
+                'errors' => [
+                    'required'   => 'Username wajib diisi.',
+                    'min_length' => 'Username minimal 5 karakter.',
+                    'is_unique'  => 'Username sudah digunakan.'
+                ]
+            ],
+            'password' => [
+                'rules'  => 'required|min_length[8]',
+                'errors' => [
+                    'required'   => 'Password wajib diisi.',
+                    'min_length' => 'Password minimal 8 karakter.'
+                ]
+            ],
+            'full_name' => [
+                'rules'  => 'required',
+                'errors' => [
+                    'required' => 'Nama lengkap wajib diisi.'
+                ]
+            ],
+            'entry_year' => [
+                'rules'  => 'required|valid_date',
+                'errors' => [
+                    'required'   => 'Tanggal masuk wajib diisi.',
+                    'valid_date' => 'Tanggal masuk tidak valid.'
+                ]
+            ]
+        ];
+
+        if (!$this->validate($validationRules)) {
+            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+        }
+
         $userModel = new UserModel();
         $studentModel = new StudentModel();
 
@@ -56,31 +96,30 @@ class AdminController extends BaseController
         ];
 
         $userModel->insert($data);
-
         $userId = $userModel->getInsertID();
-        // dd($userId);
+
         $studentModel->insert([
             'student_id' => $userId,
             'entry_year' => $this->request->getPost('entry_year') 
         ]);
 
-        return redirect()->to(base_url('admin/manage_mahasiswa'))->with('message', 'Mahasiswa berhasil ditambahkan!');
+        return redirect()->to(base_url('admin/manage_mahasiswa'))
+            ->with('message', 'Mahasiswa berhasil ditambahkan!');
     }
 
     public function editMahasiswa($id)
     {
+    
         $userModel = new UserModel();
         $studentModel = new StudentModel();
 
         $user = $userModel->find($id);
         $student = $studentModel->where('student_id', $id)->first();
 
-        $data = [
-            'title'    => 'Edit Mahasiswa',
-            'content'  => view('admin/student_edit', ['user' => $user, 'student' => $student])
-        ];
-
-        return view('template', $data);
+        return view('admin/student_edit', [
+            'user' => $user,
+            'student' => $student
+        ]);
     }
 
     public function updateMahasiswa($id)
@@ -105,10 +144,9 @@ class AdminController extends BaseController
         ];
 
         $userModel->update($id, $userData);
-
         $studentModel->where('student_id',$id)->set($studentData)->update();
 
-        return redirect()->to(base_url('admin/manage_mahasiswa'));
+        return $this->response->setJSON(['success' => true]);
     }
 
     public function deleteMahasiswa($id)
@@ -117,7 +155,7 @@ class AdminController extends BaseController
 
         $userModel->delete($id);
 
-        return redirect()->to(base_url('admin/student_courses'))->with('success', 'Mahasiswa berhasil dihapus');
+        return $this->response->setJSON(['success'=> true]);
     }
 
     public function manageCourses()
@@ -154,21 +192,16 @@ class AdminController extends BaseController
 
         $courseModel->insert($data);
 
-        return redirect()->to(base_url('admin/manage_courses'));
+        return redirect()->to(base_url('admin/manage_courses'))->with('message', 'Mata Kuliah berhasil ditambahkan!');
     }
 
     public function editCourse($id)
     {
         $courseModel = new CourseModel();
 
-        $courses = $courseModel->find($id);
+        $course = $courseModel->find($id);
 
-        $data = [
-            'title'    => 'Edit Course',
-            'content'  => view('admin/course_edit', ['courses' => $courses])
-        ];
-
-        return view('template', $data);
+        return view('admin/course_edit', ['course' => $course]);
     }
 
     public function updateCourse($id)
@@ -180,17 +213,22 @@ class AdminController extends BaseController
             'credits'      => $this->request->getPost('credits'),
         ];
 
-        $courseModel->update($id, $data);
-
-        return redirect()->to(base_url('admin/manage_courses'));
+        if ($courseModel->update($id, $data)) {
+            return $this->response->setJSON(['success' => true]);
+        } else {
+            return $this->response->setJSON(['success' => false, 'message' => 'Gagal memperbarui data.']);
+        }
     }
 
     public function deleteCourse($id)
     {
         $courseModel = new CourseModel();
-
-        $courseModel->delete($id);
-
-        return redirect()->to(base_url('admin/manage_courses'))->with('success', 'Mata Kuliah berhasil dihapus');
+        if ($courseModel->delete($id)) {
+            return $this->response->setJSON(['success' => true]);
+        } else {
+            return $this->response->setJSON(['success' => false]);
+        }
     }
+
+    
 }

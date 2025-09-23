@@ -71,5 +71,19 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function(){
+            const navLinks = document.querySelectorAll('.navbar-nav .nav-link');
+            const currentUrl = window.location.href;
+            navLinks.forEach(link => {
+                if (link.href === currentUrl) {
+                    link.classList.add('active');
+                    link.style.fontWeight = 'bold';
+                    link.style.color = '#ffffff';
+                }
+            });
+        });
+    </script>
 </body>
 </html>

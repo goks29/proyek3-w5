@@ -17,16 +17,15 @@
 
     <h3 class="mb-4">Edit Mata Kuliah</h3>
 
-    <form method="post" action="<?= base_url('admin/manage_courses/update/' . $courses['id'])?>">
-        
+   <form method="post" action="<?= base_url('admin/manage_courses/update/' . $course['id'])?>">
+    
         <div class="mb-3">
             <label for="course_name" class="form-label">Nama Mata Kuliah</label>
             <input 
                 type="text" 
                 id="course_name"
                 name="course_name" 
-                value="<?= esc($courses['course_name'])?>" 
-                class="form-control" 
+                value="<?= esc($course['course_name'])?>" class="form-control" 
                 required>
         </div>
 
@@ -36,13 +35,11 @@
                 type="number" 
                 id="credits"
                 name="credits" 
-                value="<?= esc($courses['credits'])?>" 
-                class="form-control" 
+                value="<?= esc($course['credits'])?>" class="form-control" 
                 required>
         </div>
 
-        <button type="submit" class="btn btn-primary">Update</button>
-        <a href="<?= base_url('admin/manage_courses')?>" class="btn btn-secondary">Batal</a>
+        <button type="submit" class="btn btn-primary">Update Data</button>
     </form>
 
 </body>

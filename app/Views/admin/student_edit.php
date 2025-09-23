@@ -17,8 +17,22 @@
 
     <h3 class="mb-4">Edit Mahasiswa</h3>
 
-    <form method="post" action="<?= base_url('admin/manage_mahasiswa/update/' . $user['id'])?>">
-        
+    <?php if (session()->getFlashdata('error')): ?>
+            <div class="alert alert-danger"><?= session()->getFlashdata('error') ?></div>
+        <?php endif; ?>
+
+        <?php if (session()->getFlashdata('errors')): ?>
+            <div class="alert alert-warning">
+                <ul class="mb-0">
+                    <?php foreach (session()->getFlashdata('errors') as $error): ?>
+                        <li><?= esc($error) ?></li>
+                    <?php endforeach ?>
+                </ul>
+            </div>
+        <?php endif; ?>
+
+    <form method="post" action="<?= base_url('admin/manage_mahasiswa/update/' . $user['id']) ?>">
+
         <div class="mb-3">
             <label for="username" class="form-label">Username</label>
             <input 
@@ -26,17 +40,7 @@
                 id="username" 
                 name="username" 
                 class="form-control" 
-                value="<?= esc($user['username'])?>" 
-                required>
-        </div>
-
-        <div class="mb-3">
-            <label for="password" class="form-label">Password</label>
-            <input 
-                type="text" 
-                id="password" 
-                name="password" 
-                class="form-control" 
+                value="<?= esc($user['username']) ?>" 
                 required>
         </div>
 
@@ -47,7 +51,7 @@
                 id="full_name" 
                 name="full_name" 
                 class="form-control" 
-                value="<?= esc($user['full_name'])?>" 
+                value="<?= esc($user['full_name']) ?>" 
                 required>
         </div>
 
@@ -58,12 +62,22 @@
                 id="entry_year" 
                 name="entry_year" 
                 class="form-control" 
-                value="<?= esc($student['entry_year'])?>" 
+                value="<?= esc($student['entry_year']) ?>" 
                 required>
         </div>
 
+        <div class="mb-3">
+            <label for="password" class="form-label">Password Baru (Opsional)</label>
+            <input 
+                type="password" 
+                id="password" 
+                name="password" 
+                class="form-control">
+            <div class="form-text">Kosongkan jika tidak ingin mengubah password.</div>
+        </div>
+
         <button type="submit" class="btn btn-primary">Update</button>
-        <a href="<?= base_url('admin/manage_mahasiswa')?>" class="btn btn-secondary">Batal</a>
+        
     </form>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>

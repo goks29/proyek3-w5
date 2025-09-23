@@ -9,15 +9,30 @@ class MahasiswaController extends BaseController
 {
     public function dashboard()
     {
+        $session = session();
+        $student_id = $session->get('student_id');
+
         $takesModel = new TakesModel();
+        $courseModel = new CourseModel();
+
+        $taken = $takesModel->where('student_id', $student_id)->findAll();
+
+        $enrolledCourses = [];
+        if (!empty($taken)) {
+            $courseIds = array_column($taken, 'course_id');
+            $enrolledCourses = $courseModel->whereIn('id', $courseIds)->findAll();
+        }
+
         $data = [
-            'title' => 'Mahasiswa',
-            'content' => view('mahasiswa/mahasiswa_dashboard',
-            ['takes' => $takesModel->findAll()])
+            'title'   => 'Mahasiswa',
+            'content' => view('mahasiswa/mahasiswa_dashboard', [
+                'enrolledCourses' => $enrolledCourses
+            ])
         ];
 
         return view('template', $data);
     }
+
 
     public function mahasiswaCourses()
     {
@@ -42,23 +57,30 @@ class MahasiswaController extends BaseController
         return view('template', $data);
     }
 
-    public function enroll($course_id)
+    public function enroll()
     {
         $session = session();
         if(!$session->get('logged_in') || $session->get('role') != 'mahasiswa') {
             return redirect()->to('/login');
         }
 
-        $takesModel = new TakesModel();
-
         $student_id = $session->get('student_id');
-        $data = [
-            'student_id'  => $student_id,
-            'course_id'   => $course_id,
-            'enroll_date' => date('Y-m-d H:i:s')
-        ];
+        $selectedCourses = $this->request->getPost('courses');
 
-        $takesModel->insert($data);
+        if (empty($selectedCourses) || !is_array($selectedCourses)) {
+            return redirect()->back()->with('error', 'silahkan pilih minimal satu mata kuliah');
+        }
+
+        $takesModel = new TakesModel();
+        $takesModel->where('student_id', $student_id)->delete();
+
+        foreach($selectedCourses as $course_id) {
+            $takesModel->insert([
+                'student_id'  => $student_id,
+                'course_id'   => $course_id,
+                'enroll_date' => date('Y-m-d H:i:s')
+            ]);
+        }
 
         return redirect()->to('/mahasiswa/courses')->with('message', 'Berhasil mengambil mata kuliah');
     }
