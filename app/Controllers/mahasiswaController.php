@@ -60,21 +60,29 @@ class MahasiswaController extends BaseController
     public function enroll()
     {
         $session = session();
-        if(!$session->get('logged_in') || $session->get('role') != 'mahasiswa') {
-            return redirect()->to('/login');
+
+        // Cek login
+        if (!$session->get('logged_in') || $session->get('role') != 'mahasiswa') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Anda harus login sebagai mahasiswa.'
+            ]);
         }
 
         $student_id = $session->get('student_id');
         $selectedCourses = $this->request->getPost('courses');
 
         if (empty($selectedCourses) || !is_array($selectedCourses)) {
-            return redirect()->back()->with('error', 'silahkan pilih minimal satu mata kuliah');
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Silakan pilih minimal satu mata kuliah!'
+            ]);
         }
 
         $takesModel = new TakesModel();
         $takesModel->where('student_id', $student_id)->delete();
 
-        foreach($selectedCourses as $course_id) {
+        foreach ($selectedCourses as $course_id) {
             $takesModel->insert([
                 'student_id'  => $student_id,
                 'course_id'   => $course_id,
@@ -82,6 +90,9 @@ class MahasiswaController extends BaseController
             ]);
         }
 
-        return redirect()->to('/mahasiswa/courses')->with('message', 'Berhasil mengambil mata kuliah');
+        return $this->response->setJSON([
+            'success' => true,
+            'message' => 'Mata kuliah berhasil dipilih'
+        ]);
     }
 }

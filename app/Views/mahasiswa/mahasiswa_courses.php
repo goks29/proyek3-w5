@@ -11,21 +11,18 @@
         body {
             font-family: 'Poppins', sans-serif;
         }
+        .alert-placeholder {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1050;
+            width: auto;
+        }
     </style>
 </head>
 <body class="container my-4">
 
-    <?php if (session()->getFlashdata('message')): ?>
-        <div class="alert alert-success">
-            <?= esc(session()->getFlashdata('message')) ?>
-        </div>
-    <?php endif; ?>
-
-    <?php if (session()->getFlashdata('error')): ?>
-        <div class="alert alert-danger">
-            <?= esc(session()->getFlashdata('error')) ?>
-        </div>
-    <?php endif; ?>
+    <div class="alert-placeholder"></div>
 
     <h3 class="mb-3">Daftar Mata Kuliah</h3>
 
@@ -69,45 +66,91 @@
     </form>
 
     <script>
-        const form = document.getElementById('coursesForm');
-        const checkboxes = document.querySelectorAll('input[type="checkbox"][name="courses[]"]');
-        const totalSKS = document.getElementById('totalSKS');
-        const errorMsg = document.getElementById('errorMsg');
-        const submitBtn = document.getElementById('submitBtn');
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('coursesForm');
+            const checkboxes = document.querySelectorAll('input[type="checkbox"][name="courses[]"]');
+            const totalSKS = document.getElementById('totalSKS');
+            const errorMsg = document.getElementById('errorMsg');
+            const submitBtn = document.getElementById('submitBtn');
 
-        function updateTotalSKS() {
-            let total = 0;
-            let checkedCount = 0;
+            function showAlert(message, type = 'success') {
+                const alertPlaceholder = document.querySelector('.alert-placeholder');
+                const wrapper = document.createElement('div');
+                wrapper.innerHTML = `
+                    <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                        ${message}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                `;
+                alertPlaceholder.append(wrapper);
 
-            checkboxes.forEach(cb => {
-                if (cb.checked) {
-                    total += parseInt(cb.dataset.credits, 10);
-                    checkedCount++;
+                setTimeout(() => {
+                    wrapper.remove();
+                }, 3000);
+            }
+
+            function updateTotalSKS() {
+                let total = 0;
+                let checkedCount = 0;
+                let allChecked = true;
+
+                checkboxes.forEach(cb => {
+                    if (cb.checked) {
+                        total += parseInt(cb.dataset.credits, 10);
+                        checkedCount++;
+                    } else {
+                        allChecked = false;
+                    }
+                });
+                totalSKS.textContent = total;
+
+                // Nonaktifkan tombol submit jika semua mata kuliah sudah diambil (dan sudah dicentang)
+                if (allChecked && checkboxes.length > 0) {
+                    submitBtn.disabled = true;
+                    errorMsg.textContent = 'Semua mata kuliah sudah diambil, tidak bisa submit lagi.';
+                } else {
+                    submitBtn.disabled = false;
+                    errorMsg.textContent = '';
                 }
-            });
-            totalSKS.textContent = total;
+            }
 
-            // kalau semua checkbox sudah checked → disable tombol submit
-            if (checkedCount === checkboxes.length && checkboxes.length > 0) {
-                submitBtn.disabled = true;
-                errorMsg.textContent = 'Semua mata kuliah sudah diambil, tidak bisa submit lagi.';
-            } else {
-                submitBtn.disabled = false;
+            checkboxes.forEach(cb => cb.addEventListener('change', updateTotalSKS));
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault(); //Pas submit, halaman tidak reload
                 errorMsg.textContent = '';
-            }
-        }
+                
+                const selected = Array.from(checkboxes).filter(cb => cb.checked);
+                if (selected.length === 0) {
+                    errorMsg.textContent = 'Silakan pilih minimal satu mata kuliah!';
+                    return;
+                }
 
-        checkboxes.forEach(cb => cb.addEventListener('change', updateTotalSKS));
-        form.addEventListener('submit', function (e) {
-            errorMsg.textContent = '';
-            const selected = Array.from(checkboxes).filter(cb => cb.checked);
-            if (selected.length === 0) {
-                e.preventDefault();
-                errorMsg.textContent = 'Silahkan pilih minimal satu mata kuliah!';
-            }
+                const formData = new FormData(form);
+
+                fetch(form.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showAlert(data.message, 'success');
+                    } else {
+                        showAlert(data.message, 'danger');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showAlert('Terjadi kesalahan saat menghubungi server.', 'danger');
+                });
+            });
+
+            updateTotalSKS();
         });
-
-        updateTotalSKS();
     </script>
 </body>
 </html>
