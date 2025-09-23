@@ -117,7 +117,7 @@
                 // hapus
                 if (e.target.classList.contains('del')) {
                     id = e.target.dataset.id;
-                    nama = e.target.closest('tr').children[3].textContent;
+                    nama = e.target.closest('tr').children[1].textContent;
 
                     document.getElementById("deleteMessage").textContent =
                         `Apakah anda yakin ingin menghapus mahasiswa "${nama}" ?`;
