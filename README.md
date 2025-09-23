@@ -1,68 +1,60 @@
-# CodeIgniter 4 Application Starter
+# Enhancing Interactivity with DOM & JS (Mission 4)
 
-## What is CodeIgniter?
+Proyek ini adalah implementasi sistem informasi akademik sederhana yang dibangun menggunakan framework CodeIgniter 4. Sistem ini memungkinkan admin untuk mengelola data mahasiswa dan mata kuliah, serta memungkinkan mahasiswa untuk mendaftar (enroll) mata kuliah yang tersedia.
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+---
 
-This repository holds a composer-installable app starter.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+### ✨ Fitur Utama
 
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
+-   **Otentikasi Pengguna**: Sistem login terpisah untuk **Admin** dan **Mahasiswa**.
+-   **Dashboard Dinamis**:
+    -   **Admin**: Menampilkan ringkasan jumlah total mahasiswa dan mata kuliah.
+    -   **Mahasiswa**: Menampilkan daftar mata kuliah yang telah diambil.
+-   **Manajemen Mahasiswa (Admin)**:
+    -   CRUD (Create, Read, Update, Delete) untuk data mahasiswa.
+    -   Validasi input form (required, min length, unique username).
+    -   Dialog konfirmasi sebelum menghapus data.
+    -   Semua aksi dilakukan secara *asynchronous* (tanpa refresh halaman).
+-   **Manajemen Mata Kuliah (Admin)**:
+    -   CRUD (Create, Read, Update, Delete) untuk data mata kuliah.
+    -   Antarmuka yang interaktif dan *real-time*.
+-   **Pendaftaran Mata Kuliah (Mahasiswa)**:
+    -   Mahasiswa dapat memilih satu atau lebih mata kuliah dari daftar.
+    -   Total SKS yang dipilih akan dihitung secara dinamis.
+    -   Proses pendaftaran dilakukan tanpa me-refresh halaman.
+    -   Validasi untuk mencegah *double enroll* dan *submit* form kosong.
 
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
+---
 
-## Installation & updates
+### 🛠️ Teknologi yang Digunakan
 
-`composer create-project codeigniter4/appstarter` then `composer update` whenever
-there is a new release of the framework.
+-   **Backend**: PHP 8.1
+-   **Framework**: CodeIgniter 4
+-   **Frontend**: HTML, CSS, JavaScript (ES6+)
+-   **UI Framework**: Bootstrap 5
+-   **Database**: MySQL (via MySQLi)
+-   **Fitur JavaScript**:
+    -   DOM Manipulation & Event Handling
+    -   Asynchronous JavaScript (Fetch API)
+    -   Validasi Form Sisi Klien
 
-When updating, check the release notes to see if there are any changes you might need to apply
-to your `app` folder. The affected files can be copied or merged from
-`vendor/codeigniter4/framework/app`.
+---
 
-## Setup
+### 📸 Screenshot Hasil Uji Coba
 
-Copy `env` to `.env` and tailor for your app, specifically the baseURL
-and any database settings.
+**1. Halaman Login**
+<img width="1919" height="967" alt="Screenshot 2025-09-23 200354" src="https://github.com/user-attachments/assets/11f86750-8003-45af-a494-cf0af65badfa" />
 
-## Important Change with index.php
+**2. Dashboard Admin**
+<img width="1920" height="865" alt="Screenshot 2025-09-23 200546" src="https://github.com/user-attachments/assets/22c83b2b-c449-462c-9e77-1f9c5918aa62" />
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+**3. Manajemen Mahasiswa (CRUD tanpa refresh)**
+<img width="1920" height="875" alt="Screenshot 2025-09-23 200714" src="https://github.com/user-attachments/assets/4828cec5-280a-40a7-add0-0edb51e71666" />
+<img width="1916" height="859" alt="Screenshot 2025-09-23 201432" src="https://github.com/user-attachments/assets/81754eea-504d-4ee5-9b4f-8fe0332e49eb" />
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
+**4. Halaman Pendaftaran Mata Kuliah (Mahasiswa)**
+<img width="1918" height="864" alt="Screenshot 2025-09-23 201907" src="https://github.com/user-attachments/assets/00bc5e09-a77e-47ad-b398-1ec0361f0375" />
 
-**Please** read the user guide for a better explanation of how CI4 works!
+<img width="1920" height="859" alt="Screenshot 2025-09-23 202122" src="https://github.com/user-attachments/assets/1a640b29-6001-4c36-82c9-853b9a74f9e5" />
 
-## Repository Management
-
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
-
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
-
-## Server Requirements
-
-PHP version 8.1 or higher is required, with the following extensions installed:
-
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
-
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - If you are still using PHP 7.4 or 8.0, you should upgrade immediately.
-> - The end of life date for PHP 8.1 will be December 31, 2025.
-
-Additionally, make sure that the following extensions are enabled in your PHP:
-
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+---
